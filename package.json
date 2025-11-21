@@ -1,16 +1,17 @@
 {
-  "name": "api-productos",
+  "name": "api-peliculas",
   "version": "1.0.0",
-  "description": "API de productos con autenticación JWT para prácticas en clase",
-  "main": "src/api_productos.js",
+  "description": "API de películas con autenticación JWT para prácticas en clase",
+  "main": "src/api_peliculas.js",
   "scripts": {
-    "start": "node src/api_productos.js"
+    "start": "node src/api_peliculas.js"
   },
   "keywords": [
     "api",
     "express",
     "jwt",
-    "productos"
+    "peliculas",
+    "movies"
   ],
   "author": "Lady",
   "license": "MIT",

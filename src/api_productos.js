@@ -16,9 +16,9 @@ app.use(cors({
 app.use(bodyParser.json());
 
 const SECRET_KEY = "miclaveultrasecreta";
-let productos = [
-  { id: 1, name: "Zapatillas", price: 79.9, stock: 10, color: "blue", brand: "Essence" },
-  { id: 2, name: "Camiseta", price: 25.5, stock: 20, color: "red", brand: "Nike" }
+let peliculas = [
+  { id: 1, title: "Inception", director: "Christopher Nolan", year: 2010, genre: "Sci-Fi", duration: 148, rating: 8.8 },
+  { id: 2, title: "The Shawshank Redemption", director: "Frank Darabont", year: 1994, genre: "Drama", duration: 142, rating: 9.3 }
 ];
 
 // ================== AUTENTICACIÓN ==================
@@ -66,18 +66,18 @@ function verificarToken(req, res, next) {
   });
 }
 
-// ================== CRUD PRODUCTOS ==================
+// ================== CRUD PELÍCULAS ==================
 /**
  * @swagger
- * /productos:
+ * /peliculas:
  *   get:
- *     summary: Listar todos los productos
+ *     summary: Listar todas las películas
  *     responses:
  *       200:
- *         description: Lista de productos
+ *         description: Lista de películas
  *
  *   post:
- *     summary: Crear un nuevo producto
+ *     summary: Crear una nueva película
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -87,94 +87,87 @@ function verificarToken(req, res, next) {
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               title:
  *                 type: string
- *                 example: blusa
- *               price:
+ *                 example: The Matrix
+ *               director:
+ *                 type: string
+ *                 example: Wachowski Sisters
+ *               year:
  *                 type: number
- *                 example: 100
- *               stock:
+ *                 example: 1999
+ *               genre:
+ *                 type: string
+ *                 example: Sci-Fi
+ *               duration:
  *                 type: number
- *                 example: 15
- *               color:
- *                 type: string
- *                 example: black
- *               brand:
- *                 type: string
- *                 example: bce
+ *                 example: 136
+ *               rating:
+ *                 type: number
+ *                 example: 8.7
  *     responses:
  *       201:
- *         description: Producto creado
+ *         description: Película creada
  */
-app.get("/productos", (req, res) => {
-  res.json(productos);
+app.get("/peliculas", (req, res) => {
+  res.json(peliculas);
 });
 
-app.post("/productos", verificarToken, (req, res) => {
-  const { name, price, stock, color, brand } = req.body;
-  const nuevoProducto = { id: productos.length + 1, name, price, stock, color, brand};
-  productos.push(nuevoProducto);
-  res.status(201).json(nuevoProducto);
+app.post("/peliculas", verificarToken, (req, res) => {
+  const { title, director, year, genre, duration, rating } = req.body;
+  const nuevaPelicula = { id: peliculas.length + 1, title, director, year, genre, duration, rating };
+  peliculas.push(nuevaPelicula);
+  res.status(201).json(nuevaPelicula);
 });
 
 /**
  * @swagger
-*"/productos/{id}": {
-*  "get": {
-*    "summary": "Obtener un producto por ID",
-*    "tags": ["Productos"],
-*    "security": [{ "bearerAuth": [] }],
-*    "parameters": [
-*      {
-*        "name": "id",
-*        "in": "path",
-*        "required": true,
-*        "schema": {
-*          "type": "integer"
-*        },
-*        "description": "ID del producto a consultar"
-*      }
-*    ],
-*    "responses": {
-*      "200": {
-*        "description": "Producto encontrado",
-*        "content": {
-*          "application/json": {
-*            "example": {
-*              "id": 1,
-*              "name": "Zapatillas",
-*              "price": 79.9,
-*              "stock": 10,
-*              "color": "blue",
-*              "brand": "Essence"
-*            }
-*          }
-*        }
-*      },
-*      "404": {
-*        "description": "Producto no encontrado"
-*      }
-*   }
-* }
-*}
-*/
-// Obtener producto por ID
-app.get('/productos/:id', verificarToken, (req, res) => {
+ * /peliculas/{id}:
+ *   get:
+ *     summary: Obtener una película por ID
+ *     tags: 
+ *       - Películas
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID de la película a consultar
+ *     responses:
+ *       200:
+ *         description: Película encontrada
+ *         content:
+ *           application/json:
+ *             example:
+ *               id: 1
+ *               title: "Inception"
+ *               director: "Christopher Nolan"
+ *               year: 2010
+ *               genre: "Sci-Fi"
+ *               duration: 148
+ *               rating: 8.8
+ *       404:
+ *         description: Película no encontrada
+ */
+app.get('/peliculas/:id', verificarToken, (req, res) => {
   const { id } = req.params;
-  const producto = productos.find(p => p.id === parseInt(id));
+  const pelicula = peliculas.find(p => p.id === parseInt(id));
   
-  if (!producto) {
-    return res.status(404).json({ message: "Producto no encontrado" });
+  if (!pelicula) {
+    return res.status(404).json({ message: "Película no encontrada" });
   }
 
-  res.json(producto);
+  res.json(pelicula);
 });
 
 /**
  * @swagger
- * /productos/{id}:
+ * /peliculas/{id}:
  *   put:
- *     summary: Actualizar un producto por ID
+ *     summary: Actualizar una película por ID
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -190,27 +183,30 @@ app.get('/productos/:id', verificarToken, (req, res) => {
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               title:
  *                 type: string
- *                 example: tenis
- *               price:
+ *                 example: Interstellar
+ *               director:
+ *                 type: string
+ *                 example: Christopher Nolan
+ *               year:
  *                 type: number
- *                 example: 300
- *               stock:
+ *                 example: 2014
+ *               genre:
+ *                 type: string
+ *                 example: Sci-Fi
+ *               duration:
  *                 type: number
- *                 example: 5
- *               color:
- *                 type: string
- *                 example: black
- *               brand:
- *                 type: string
- *                 example: nice
+ *                 example: 169
+ *               rating:
+ *                 type: number
+ *                 example: 8.6
  *     responses:
  *       200:
- *         description: Producto actualizado
+ *         description: Película actualizada
  *
  *   delete:
- *     summary: Eliminar un producto por ID
+ *     summary: Eliminar una película por ID
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -221,25 +217,26 @@ app.get('/productos/:id', verificarToken, (req, res) => {
  *           type: integer
  *     responses:
  *       200:
- *         description: Producto eliminado
+ *         description: Película eliminada
  */
-app.put("/productos/:id", verificarToken, (req, res) => {
+app.put("/peliculas/:id", verificarToken, (req, res) => {
   const { id } = req.params;
-  const { name, price, stock, color, brand } = req.body;
-  const producto = productos.find((p) => p.id == id);
-  if (!producto) return res.status(404).json({ message: "Producto no encontrado" });
-  producto.name = name;
-  producto.price = price;
-  producto.stock = stock;
-  producto.color = color;
-  producto.brand = brand;
-  res.json(producto);
+  const { title, director, year, genre, duration, rating } = req.body;
+  const pelicula = peliculas.find((p) => p.id == id);
+  if (!pelicula) return res.status(404).json({ message: "Película no encontrada" });
+  pelicula.title = title;
+  pelicula.director = director;
+  pelicula.year = year;
+  pelicula.genre = genre;
+  pelicula.duration = duration;
+  pelicula.rating = rating;
+  res.json(pelicula);
 });
 
-app.delete("/productos/:id", verificarToken, (req, res) => {
+app.delete("/peliculas/:id", verificarToken, (req, res) => {
   const { id } = req.params;
-  productos = productos.filter((p) => p.id != id);
-  res.json({ message: "Producto eliminado" });
+  peliculas = peliculas.filter((p) => p.id != id);
+  res.json({ message: "Película eliminada" });
 });
 
 // ================== SWAGGER CONFIG ==================
@@ -247,13 +244,13 @@ const swaggerOptions = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "API de Productos con JWT",
+      title: "API de Películas con JWT",
       version: "1.0.0",
       description: "API de ejemplo con autenticación JWT para prácticas",
     },
     servers: [
       {
-        url: "https://api-productos-jwt.onrender.com", // 🔹 tu dominio de Render
+        url: "https://api-peliculas-jwt.onrender.com",
       },
     ],
     components: {
@@ -266,7 +263,7 @@ const swaggerOptions = {
       },
     },
   },
-  apis: ["./api_productos.js"],
+  apis: ["./api_peliculas.js"],
 };
 
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
@@ -274,23 +271,22 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 // ================== INICIO SERVIDOR ==================
 const PORT = process.env.PORT || 3000;
-// Página de inicio con criterios del parcial
 app.get("/", (req, res) => {
   res.send(`
-    <h1>API de Productos con Auth (JWT)</h1>
-    <p> Documentación interactiva (Swagger UI): <a href="https://api-productos-jwt.onrender.com/api-docs">https://api-productos-jwt.onrender.com/api-docs</a></p>
+    <h1>API de Películas con Auth (JWT)</h1>
+    <p>Documentación interactiva (Swagger UI): <a href="https://api-peliculas-jwt.onrender.com/api-docs">https://api-peliculas-jwt.onrender.com/api-docs</a></p>
     <hr>
     <p>👉 Endpoints disponibles:</p>
     <ul>
       <li><code>POST /auth</code> → obtener token</li>
-      <li><code>GET /products</code> → listar productos</li>
-      <li><code>GET /products/:id</code> → detalle producto</li>
-      <li><code>POST /products</code> → crear producto (requiere token)</li>
-      <li><code>PUT /products/:id</code> → actualizar producto (requiere token)</li>
-      <li><code>DELETE /products/:id</code> → eliminar producto (requiere token)</li>
+      <li><code>GET /peliculas</code> → listar películas</li>
+      <li><code>GET /peliculas/:id</code> → detalle película</li>
+      <li><code>POST /peliculas</code> → crear película (requiere token)</li>
+      <li><code>PUT /peliculas/:id</code> → actualizar película (requiere token)</li>
+      <li><code>DELETE /peliculas/:id</code> → eliminar película (requiere token)</li>
     </ul>
     <hr>
-    <p>ℹ️ Usa Postman para interactuar con la API. </p>
+    <p>ℹ️ Usa Postman para interactuar con la API.</p>
   `);
 });
 
